@@ -5,6 +5,7 @@ import Lenis from 'lenis'
 gsap.registerPlugin(ScrollTrigger)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const small = innerWidth < 760
+const portrait = matchMedia('(max-width: 760px), (max-aspect-ratio: 5/4)') // copy sits under the steel, not beside it
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const ramp = (v, a, b) => clamp01((v - a) / (b - a))
 const easeOut = (t) => 1 - Math.pow(1 - t, 3)
@@ -41,11 +42,13 @@ function draw() {
   while (j < FRAMES && !ready(frames[j])) j++
   const k = i < 0 ? j : j >= FRAMES ? i : want - i <= j - want ? i : j
   const img = frames[k]; if (!ready(img)) return
-  // cover-fit; on narrow screens bias toward where the sheet sits in frame
-  const cw = canvas.width, ch = canvas.height, s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight)
-  const w = img.naturalWidth * s, h = img.naturalHeight * s, fx = small ? 0.58 : 0.5
+  // landscape: cover-fit. portrait: fit the sheet (and later the whole gate) into the upper part of the screen,
+  // the film's black background fills the rest and the copy sits underneath
+  const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight
+  const s = portrait.matches ? Math.min(ch * 0.62 / ih, cw / (0.5 * iw)) : Math.max(cw / iw, ch / ih)
+  const x = portrait.matches ? cw / 2 - iw * s * 0.57 : (cw - iw * s) / 2, y = portrait.matches ? ch * 0.36 - ih * s / 2 : (ch - ih * s) / 2
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch)
-  ctx.drawImage(img, (cw - w) * fx, (ch - h) / 2, w, h)
+  ctx.drawImage(img, x, y, iw * s, ih * s)
   drawn = k
 }
 function resize() {
@@ -65,7 +68,7 @@ function setBeats(f) {
     const v = Math.min(a < 0 ? 1 : easeOut(ramp(f, a, b)), 1 - ramp(f, c, d))
     el.style.opacity = v
     el.style.filter = reduced ? 'none' : `blur(${(1 - v) * 6}px)`
-    el.style.transform = small ? `translateY(${(1 - v) * 30}px)` : `translateY(calc(-50% + ${(1 - v) * 30}px))`
+    el.style.transform = portrait.matches ? `translateY(${(1 - v) * 30}px)` : `translateY(calc(-50% + ${(1 - v) * 30}px))`
   })
   hint.style.opacity = 1 - ramp(f, 2, 14)
 }
@@ -142,7 +145,7 @@ document.getElementById('coins').innerHTML = Object.entries(logos).map(([path, u
   const name = path.split('/').pop().replace(/\.\w+$/, '').replace(/-/g, ' ')
   return `<div class="coin"><img src="${url}" alt="${name}" loading="lazy" /></div>`
 }).join('')
-if (!reduced) gsap.fromTo('.coin', { rotateY: -70, rotateX: 20 }, { rotateY: 25, rotateX: -10, ease: 'none', stagger: 0.02, scrollTrigger: { trigger: '.coins', start: 'top bottom', end: 'bottom 40%', scrub: true } })
+if (!reduced) gsap.fromTo('.coin', small ? { rotateY: -25, rotateX: 8 } : { rotateY: -70, rotateX: 20 }, { rotateY: small ? 10 : 25, rotateX: small ? -4 : -10, ease: 'none', stagger: 0.02, scrollTrigger: { trigger: '.coins', start: 'top bottom', end: 'bottom 40%', scrub: true } })
 
 addEventListener('load', () => ScrollTrigger.refresh())
 document.querySelectorAll('.proj img').forEach((img) => img.addEventListener('load', refreshSoon, { once: true }))

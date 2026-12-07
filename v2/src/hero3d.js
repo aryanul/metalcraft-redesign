@@ -42,7 +42,7 @@ function lensPoints(r, inset = 0.84, seg = 14) {
   return pts
 }
 
-export function createHero(canvas, { small, reduced }) {
+export function createHero(canvas, { portrait, reduced }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1
@@ -142,9 +142,9 @@ export function createHero(canvas, { small, reduced }) {
   })
 
   /* poses over scroll progress: [p, x, y, rotX, rotY, rotZ] */
-  const X = small ? 0 : 1.35, Y = small ? 0.75 : 0
-  const POSES = [[0, 0, -0.05, 0.12, -0.5, 0.1], [0.12, 0, 0, 0.05, 0.1, 0.03], [CUT0, X, Y, 0, -0.08, 0], [CUT1, X, Y, 0, 0.06, 0],
-    [0.72, X, Y, -0.04, 0.5, -0.02], [GATE0, X, Y - 0.1, 0, 0.18, 0], [1, X, Y - 0.15, 0, -0.32, 0]]
+  // [p, side (moves right in landscape), y, rotX, rotY, rotZ, scale in portrait]
+  const POSES = [[0, 0, -0.05, 0.12, -0.5, 0.1, 0.62], [0.12, 0, 0, 0.05, 0.1, 0.03, 0.62], [CUT0, 1, 0, 0, -0.08, 0, 0.82], [CUT1, 1, 0, 0, 0.06, 0, 0.82],
+    [0.72, 1, 0, -0.04, 0.5, -0.02, 0.82], [GATE0, 1, -0.1, 0, 0.18, 0, 0.72], [1, 1, -0.15, 0, -0.32, 0, 0.72]]
   function pose(p) {
     let k = 0; while (k < POSES.length - 2 && p > POSES[k + 1][0]) k++
     const a = POSES[k], b = POSES[k + 1], t = smooth(ramp(p, a[0], b[0]))
@@ -177,8 +177,9 @@ export function createHero(canvas, { small, reduced }) {
     p += (target - p) * (reduced ? 1 : 0.12)
     const time = now / 1000, sway = reduced ? 0 : 1
 
-    const [x, y, rx, ry, rz] = pose(p).slice(1)
-    rig.position.set(x, y + Math.sin(time * 0.8) * 0.03 * sway, 0)
+    const [side, y, rx, ry, rz, ps] = pose(p).slice(1), tall = portrait.matches
+    rig.position.set(tall ? 0 : side * 1.35, y + (tall ? 1.1 : 0) + Math.sin(time * 0.8) * 0.03 * sway, 0)
+    rig.scale.setScalar(tall ? ps : 1)
     rig.rotation.set(rx, ry + Math.sin(time * 0.5) * 0.025 * sway, rz)
     scene.environmentRotation.y = p * 1.1 + Math.sin(time * 0.3) * 0.08 * sway // light sweeps across the steel as you scroll
 
@@ -223,7 +224,7 @@ export function createHero(canvas, { small, reduced }) {
     sparkGeo.attributes.position.needsUpdate = sparkGeo.attributes.color.needsUpdate = true
 
     const out = ramp(p, 0.05, 0.17)
-    title.material.opacity = 1 - out; title.position.y = out * 1.2; title.visible = out < 1
+    title.material.opacity = 1 - out; title.position.y = (portrait.matches ? 1.1 : 0) + out * 1.2; title.visible = out < 1
 
     // halo: soft in the hero, strongest once the petals are open
     halo.material.opacity = 0.06 + 0.4 * ramp(p, CUT0 + 0.08, 0.68)
@@ -234,6 +235,7 @@ export function createHero(canvas, { small, reduced }) {
     posts.forEach((post, i) => { post.position.y = (1 - g) * -6; post.position.x = (i ? 1 : -1) * (1 - g) * 1.5; post.visible = g > 0 })
     bars.forEach((b) => { b.scale.setScalar(Math.max(g, 0.001)); b.visible = g > 0 })
 
+    bloom.strength = portrait.matches ? 0.28 : 0.5
     composer.render()
   }
   requestAnimationFrame(tick)

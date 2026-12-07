@@ -7,13 +7,15 @@ gsap.registerPlugin(ScrollTrigger)
 history.scrollRestoration = 'manual' // always start the story at the top
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const small = innerWidth < 760
+const portrait = matchMedia('(max-width: 760px), (max-aspect-ratio: 5/4)') // copy sits under the steel, not beside it
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const ramp = (v, a, b) => clamp01((v - a) / (b - a))
 const easeOut = (t) => 1 - Math.pow(1 - t, 3)
 
 /* ---------- hero: real-time 3D sheet, driven by scroll ---------- */
 const FRAMES = 320 // beat timings below are in film-frame units
-const hero = createHero(document.getElementById('film'), { small, reduced })
+const set = small ? 'sm' : 'lg' // finish stills are still pre-rendered
+const hero = createHero(document.getElementById('film'), { portrait, reduced })
 
 /* ---------- story copy beats, keyed to film frames ---------- */
 const beats = [...document.querySelectorAll('.beat')]
@@ -25,7 +27,7 @@ function setBeats(f) {
     const v = Math.min(a < 0 ? 1 : easeOut(ramp(f, a, b)), 1 - ramp(f, c, d))
     el.style.opacity = v
     el.style.filter = reduced ? 'none' : `blur(${(1 - v) * 6}px)`
-    el.style.transform = small || !i ? `translateY(${(1 - v) * 30}px)` : `translateY(calc(-50% + ${(1 - v) * 30}px))`
+    el.style.transform = portrait.matches || !i ? `translateY(${(1 - v) * 30}px)` : `translateY(calc(-50% + ${(1 - v) * 30}px))`
   })
   hint.style.opacity = 1 - ramp(f, 2, 14)
 }
@@ -102,7 +104,7 @@ document.getElementById('coins').innerHTML = Object.entries(logos).map(([path, u
   const name = path.split('/').pop().replace(/\.\w+$/, '').replace(/-/g, ' ')
   return `<div class="coin"><img src="${url}" alt="${name}" loading="lazy" /></div>`
 }).join('')
-if (!reduced) gsap.fromTo('.coin', { rotateY: -70, rotateX: 20 }, { rotateY: 25, rotateX: -10, ease: 'none', stagger: 0.02, scrollTrigger: { trigger: '.coins', start: 'top bottom', end: 'bottom 40%', scrub: true } })
+if (!reduced) gsap.fromTo('.coin', small ? { rotateY: -25, rotateX: 8 } : { rotateY: -70, rotateX: 20 }, { rotateY: small ? 10 : 25, rotateX: small ? -4 : -10, ease: 'none', stagger: 0.02, scrollTrigger: { trigger: '.coins', start: 'top bottom', end: 'bottom 40%', scrub: true } })
 
 addEventListener('load', () => ScrollTrigger.refresh())
 document.querySelectorAll('.proj img').forEach((img) => img.addEventListener('load', refreshSoon, { once: true }))
