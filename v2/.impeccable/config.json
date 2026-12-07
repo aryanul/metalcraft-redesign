@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/style.css"
+        ],
+        "createdAt": "2026-12-07T10:30:08.051Z",
+        "reason": "model judgment: chrome/polished-steel title for a stainless steel fabricator, domain-literal material rendering, not decorative"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-07T10:37:49.628Z",
+        "reason": "model judgment: chrome/polished-steel hero title for a stainless steel fabricator, domain-literal material rendering"
+      }
+    ]
+  }
+}
