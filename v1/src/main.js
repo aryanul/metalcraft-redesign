@@ -45,8 +45,10 @@ function draw() {
   // landscape: cover-fit. portrait: fit the sheet (and later the whole gate) into the upper part of the screen,
   // the film's black background fills the rest and the copy sits underneath
   const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight
-  const s = portrait.matches ? Math.min(ch * 0.62 / ih, cw / (0.5 * iw)) : Math.max(cw / iw, ch / ih)
-  const x = portrait.matches ? cw / 2 - iw * s * 0.57 : (cw - iw * s) / 2, y = portrait.matches ? ch * 0.36 - ih * s / 2 : (ch - ih * s) / 2
+  // the sheet starts at the film's centre and settles right of it from the laser cut on
+  const s = portrait.matches ? Math.min(ch * 0.62 / ih, cw / (0.54 * iw)) : Math.max(cw / iw, ch / ih)
+  const fx = 0.5 + 0.115 * ramp(k, 30, 80)
+  const x = portrait.matches ? cw / 2 - iw * s * fx : (cw - iw * s) / 2, y = portrait.matches ? ch * 0.36 - ih * s / 2 : (ch - ih * s) / 2
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch)
   ctx.drawImage(img, x, y, iw * s, ih * s)
   drawn = k
@@ -91,6 +93,15 @@ document.querySelectorAll('.chips [data-fin]').forEach((btn) => btn.addEventList
   document.querySelectorAll('.chips [data-fin]').forEach((b) => b.setAttribute('aria-pressed', b === btn))
   finView.querySelectorAll('img').forEach((img) => img.classList.toggle('is-on', img.dataset.fin === btn.dataset.fin))
 }))
+
+/* ---------- phone menu ---------- */
+const nav = document.querySelector('.nav'), menuBtn = nav.querySelector('.nav__menu')
+const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open) }
+menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')))
+nav.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)))
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false) })
+// the orange Enquiry pill turns black over the orange contact section
+new IntersectionObserver(([e]) => nav.classList.toggle('on-laser', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.getElementById('contact'))
 
 /* ---------- smooth scroll ---------- */
 if (!reduced) {

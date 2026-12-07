@@ -55,7 +55,7 @@ export function createHero(canvas, { portrait, reduced }) {
   box(14, 3, 0, 9, 2, [3, 3, 3])            // overhead strip
   box(2.2, 12, -9, 0, 3, [4, 4, 4.2])       // left vertical strip
   box(1.4, 12, 9, 1, -2, [3, 2.4, 1.7])     // warm right rim
-  box(16, 1.4, 0, -3, 10, [2.2, 2.2, 2.3])  // front strip: a bright band that slides down the face
+  box(16, 1.8, 0, -1.6, 10, [2.4, 2.4, 2.5])  // front strip: a bright band that slides down the face
   box(6, 1, 4, -6, 5, [1.6, 1.6, 1.6])      // low kicker
   scene.environment = pmrem.fromScene(studio, 0.02).texture
   scene.environmentIntensity = 1
@@ -143,8 +143,8 @@ export function createHero(canvas, { portrait, reduced }) {
 
   /* poses over scroll progress: [p, x, y, rotX, rotY, rotZ] */
   // [p, side (moves right in landscape), y, rotX, rotY, rotZ, scale in portrait]
-  const POSES = [[0, 0, -0.05, 0.12, -0.5, 0.1, 0.62], [0.12, 0, 0, 0.05, 0.1, 0.03, 0.62], [CUT0, 1, 0, 0, -0.08, 0, 0.82], [CUT1, 1, 0, 0, 0.06, 0, 0.82],
-    [0.72, 1, 0, -0.04, 0.5, -0.02, 0.82], [GATE0, 1, -0.1, 0, 0.18, 0, 0.72], [1, 1, -0.15, 0, -0.32, 0, 0.72]]
+  const POSES = [[0, 0, -0.05, 0.12, -0.5, 0.1, 0.66], [0.12, 0, 0, 0.05, 0.1, 0.03, 0.66], [CUT0, 1, 0, 0, -0.08, 0, 1.02], [CUT1, 1, 0, 0, 0.06, 0, 1.02],
+    [0.72, 1, 0, -0.04, 0.5, -0.02, 1.02], [GATE0, 1, -0.1, 0, 0.18, 0, 0.86], [1, 1, -0.15, 0, -0.32, 0, 0.86]]
   function pose(p) {
     let k = 0; while (k < POSES.length - 2 && p > POSES[k + 1][0]) k++
     const a = POSES[k], b = POSES[k + 1], t = smooth(ramp(p, a[0], b[0]))
@@ -178,10 +178,10 @@ export function createHero(canvas, { portrait, reduced }) {
     const time = now / 1000, sway = reduced ? 0 : 1
 
     const [side, y, rx, ry, rz, ps] = pose(p).slice(1), tall = portrait.matches
-    rig.position.set(tall ? 0 : side * 1.35, y + (tall ? 1.1 : 0) + Math.sin(time * 0.8) * 0.03 * sway, 0)
+    rig.position.set(tall ? 0 : side * 1.35, y + (tall ? 1.45 : 0) + Math.sin(time * 0.8) * 0.03 * sway, 0)
     rig.scale.setScalar(tall ? ps : 1)
     rig.rotation.set(rx, ry + Math.sin(time * 0.5) * 0.025 * sway, rz)
-    scene.environmentRotation.y = p * 1.1 + Math.sin(time * 0.3) * 0.08 * sway // light sweeps across the steel as you scroll
+    scene.environmentRotation.y = p * 0.7 + Math.sin(time * 0.3) * 0.08 * sway // light sweeps across the steel as you scroll
 
     // slugs: glow while cut, then drop out of the sheet
     let active = null
@@ -197,7 +197,7 @@ export function createHero(canvas, { portrait, reduced }) {
     // laser follows the petal being cut
     const laserOn = !!active
     beam.visible = spot.visible = laserOn
-    tipLight.intensity = laserOn ? 4 + Math.random() * 2 : 0
+    tipLight.intensity = laserOn ? (portrait.matches ? 2 : 4) + Math.random() * 2 : 0
     if (active) {
       const [m, u] = active, q = m.userData.p, along = (u * 2 - 1) * PR * 0.4
       tip.set(q.x + Math.cos(q.a) * along, q.y + Math.sin(q.a) * along, SD / 2 + 0.002)
@@ -224,7 +224,7 @@ export function createHero(canvas, { portrait, reduced }) {
     sparkGeo.attributes.position.needsUpdate = sparkGeo.attributes.color.needsUpdate = true
 
     const out = ramp(p, 0.05, 0.17)
-    title.material.opacity = 1 - out; title.position.y = (portrait.matches ? 1.1 : 0) + out * 1.2; title.visible = out < 1
+    title.material.opacity = 1 - out; title.position.y = (portrait.matches ? 1.45 : 0) + out * 1.2; title.visible = out < 1
 
     // halo: soft in the hero, strongest once the petals are open
     halo.material.opacity = 0.06 + 0.4 * ramp(p, CUT0 + 0.08, 0.68)
@@ -235,7 +235,7 @@ export function createHero(canvas, { portrait, reduced }) {
     posts.forEach((post, i) => { post.position.y = (1 - g) * -6; post.position.x = (i ? 1 : -1) * (1 - g) * 1.5; post.visible = g > 0 })
     bars.forEach((b) => { b.scale.setScalar(Math.max(g, 0.001)); b.visible = g > 0 })
 
-    bloom.strength = portrait.matches ? 0.28 : 0.5
+    bloom.strength = portrait.matches ? 0.3 : 0.5; bloom.radius = portrait.matches ? 0.15 : 0.4
     composer.render()
   }
   requestAnimationFrame(tick)

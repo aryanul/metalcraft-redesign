@@ -51,6 +51,15 @@ document.querySelectorAll('.chips [data-fin]').forEach((btn) => btn.addEventList
   finView.querySelectorAll('img').forEach((img) => img.classList.toggle('is-on', img.dataset.fin === btn.dataset.fin))
 }))
 
+/* ---------- phone menu ---------- */
+const nav = document.querySelector('.nav'), menuBtn = nav.querySelector('.nav__menu')
+const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open) }
+menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')))
+nav.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)))
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false) })
+// the orange Enquiry pill turns black over the orange contact section
+new IntersectionObserver(([e]) => nav.classList.toggle('on-laser', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.getElementById('contact'))
+
 /* ---------- smooth scroll ---------- */
 if (!reduced) {
   const lenis = new Lenis({ lerp: 0.09 })
